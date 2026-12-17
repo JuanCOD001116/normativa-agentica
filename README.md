@@ -1,4 +1,68 @@
-# normativa-agentica
+# Normativa Agéntica 🎓🤖
+
+**Multi-agent RAG assistant that answers questions about Universidad de Antioquia regulations, with source citations and a validation step before every answer.**
+
+![3rd place](https://img.shields.io/badge/🥉_3rd_place-Hackathon_Desafío_Agéntico_2026-CD7F32?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![Status](https://img.shields.io/badge/status-in_development-yellow?style=flat-square)
+
+## Overview
+
+University regulations are long, scattered across PDFs and hard to search. Normativa Agéntica lets students and professors ask questions in natural language and get answers grounded in the official documents.
+
+The project started at the **Hackathon Desafío Agéntico 2026** (UdeA Systems Engineering Department), where our team **JJJFAR won 3rd place**, and I keep developing it as a personal project.
+
+## How it works
+
+1. **Orchestrator** (LangGraph state graph) classifies each question with keyword routing plus an LLM fallback and sends it to the right specialist.
+2. **Specialized RAG sub-agents** search their own vector store: one for the general student regulations (undergraduate and graduate) and one for the professors' statute.
+3. **Validator agent** checks grounding, citations and relevance. If the answer is not well supported, the user gets a low-confidence notice instead of a made-up answer.
+4. A **background ingestion service** loads and chunks documents from the university's regulations portal.
+
+Design patterns: orchestrator–subagents, supervisor and agents-as-tools. Prompts live in versioned YAML files under `app/prompts/`.
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Agents & orchestration | LangGraph, LangChain |
+| Configuration & validation | Pydantic, pydantic-settings, python-dotenv |
+| API | FastAPI, Uvicorn |
+| Persistence | SQLAlchemy (SQLite in development, PostgreSQL in production) |
+| Frontend | React + Vite |
+| Quality | pytest, ruff, mypy |
+
+## Project structure
+
+```
+app/
+├── agents/      # orchestrator, RAG sub-agents, validator
+├── api/         # FastAPI app and routes
+├── core/        # LLM, embeddings, chunking, ingestion, vector stores, schemas
+└── prompts/     # versioned YAML prompts
+frontend/        # React SPA
+tests/           # pytest suite
+docs/            # design notes and source regulations
+```
+
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt -r requirements-dev.txt
+# add your LLM provider credentials to a .env file (see app/core/llm.py)
+uvicorn app.api.main:app --reload
+pytest
+```
+
+Frontend: `cd frontend && npm install && npm run dev`
+
+---
+
+## Documentación técnica (español)
 
 Proyecto para construir agentes orientados a normativa, con orquestacion por grafo de estados y rutas especializadas para documentos internos y consulta web en vivo.
 
